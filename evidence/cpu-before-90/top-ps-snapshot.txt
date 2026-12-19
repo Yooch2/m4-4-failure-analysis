@@ -1,0 +1,24 @@
+### 수집 시각: 2026-12-20 04:22:51  (CPU 부하 상승 구간)
+
+### top -b -n 2 -d 1  (두 번째 표본이 구간값이다)
+
+top - 04:22:53 up  3:33,  0 user,  load average: 0.01, 0.00, 0.00
+Tasks:   1 total,   0 running,   1 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  1.3 us,  0.3 sy,  0.4 ni, 97.9 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st 
+MiB Mem :   7934.1 total,   5919.7 free,    798.9 used,   1467.1 buff/cache     
+MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   7135.2 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  28301 agent-a+  30  10  317116  30512  12352 S   4.0   0.4   0:00.36 agent-a+
+
+### ps -eo pid,ppid,user,ni,pcpu,rss,etime,comm --sort=-pcpu | head -6
+    PID    PPID USER      NI %CPU   RSS     ELAPSED COMMAND
+  28625   28580 agent-a+   0  100  7488       00:00 ps
+  28626   28580 agent-a+   0 50.0  4684       00:00 head
+  28580       0 agent-a+   0  2.7  7020       00:01 bash
+  28579   28282 agent-a+   0  2.7  7072       00:01 bash
+  28301   28300 agent-a+  10  1.3 30512       00:27 agent-app-leak
+
+### 같은 시각 애플리케이션이 보고한 부하
+2026-12-20 04:22:49,987 [INFO] [CpuWorker] Current Load: 37.19%
+2026-12-20 04:22:53,099 [INFO] [CpuWorker] Current Load: 40.72%

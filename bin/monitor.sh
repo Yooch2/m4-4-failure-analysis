@@ -230,7 +230,10 @@ rotate_log() {
     # umask 를 서브셸 안에서만 002 로 바꿔 만드는 순간 664 가 되게 한다. 만든 뒤 chmod 로
     # 고치면 그 사이에 로그 디렉토리(2770)를 함께 쓰는 계정이 같은 이름의 심볼릭 링크를
     # 끼워 넣을 수 있고 chmod 가 그 링크를 따라간다. set -C 는 그 경우 덮어쓰지 않고 실패한다.
-    ( umask 002; set -C; : > "$f" ) 2>/dev/null
+    # set -C 가 실패하면(그 이름으로 심볼릭 링크가 끼어들었거나 다른 이유로 못 만들면)
+    # 실패를 삼키지 않고 호출한 쪽에 알린다. 예전에는 여기서 무조건 return 0 을 해서,
+    # 새 파일을 못 만든 채로 아래 추가 기록이 그대로 진행됐다.
+    ( umask 002; set -C; : > "$f" ) 2>/dev/null || return 1
     return 0
 }
 
@@ -238,8 +241,17 @@ rotate_log() {
 # 4. 로그 추가 기록 한 줄
 #    >> 는 파일 끝에 덧붙인다. > 로 쓰면 매번 덮어써서 누적되지 않는다. 포맷은 요구사항 5 의 것이다.
 # ---------------------------------------------------------------
-rotate_log "$LOG_FILE"
-rotate_log "$WARN_FILE"                     # 요구사항은 monitor.log 만 정했으나 경고 파일도 같은 정책으로 둔다
+rotate_log "$LOG_FILE" || { echo "[ERROR] 로그 회전 실패: $LOG_FILE"; exit 1; }
+rotate_log "$WARN_FILE" || { echo "[ERROR] 로그 회전 실패: $WARN_FILE"; exit 1; }
+                                            # 요구사항은 monitor.log 만 정했으나 경고 파일도 같은 정책으로 둔다
+
+# 로그 디렉토리가 2770 이라 같은 그룹 계정도 엔트리를 만들 수 있다. 추가 기록 직전에
+# 대상이 심볼릭 링크로 바뀌어 있지 않은지 보고, 그렇다면 쓰지 않고 끝낸다.
+if [ -L "$LOG_FILE" ]; then
+    record_warn "log file is a symlink, refusing to write: $LOG_FILE"
+    echo "[ERROR] $LOG_FILE 가 심볼릭 링크다. 기록하지 않는다."
+    exit 1
+fi
 
 printf '[%s] PROCESS:%s PID:%s CPU:%s%% MEM:%s%% DISK_USED:%s%% PROC_CPU:%s%% PROC_RSS:%sMB\n' \
     "$(date '+%Y-%m-%d %H:%M:%S')" "$APP_BIN" "$PID" "$CPU" "$MEM" "$DISK" "$PROC_CPU" "$PROC_RSS" >> "$LOG_FILE"

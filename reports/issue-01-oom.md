@@ -113,12 +113,15 @@ Killed
 
 ### 4-1. 조치
 
-환경변수 `MEMORY_LIMIT` 을 256 에서 **512** 로 올렸다.
+환경변수 `MEMORY_LIMIT` 을 256 에서 **512** 로 올려 다시 띄웠다.
+검증은 재현 러너로 돌렸고, 러너가 그 값을 환경변수로 주입해 기동한다.
 
 ```bash
-# ~/.agent_env
-export MEMORY_LIMIT=512
+run-case.sh oom-after-512 512 50 false 150
+#            케이스이름     ^MEMORY_LIMIT
 ```
+
+상시 적용한다면 `~/.agent_env` 의 `export MEMORY_LIMIT=256` 을 `512` 로 바꾸면 된다.
 
 ### 4-2. Before & After
 

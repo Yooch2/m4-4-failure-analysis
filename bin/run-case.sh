@@ -13,12 +13,22 @@ set -u
 NAME="$1"; MEM="$2"; CPU="$3"; THR="$4"; MAX="${5:-120}"
 AH=/home/agent-admin/agent-app
 LOGDIR=/var/log/agent-app
-OUT="$LOGDIR/evidence/$NAME"
+# 증거는 $AGENT_HOME 아래(0750, 그룹 쓰기 없음)에 둔다.
+# 로그 디렉토리 /var/log/agent-app 는 앱과 관제가 함께 쓰도록 2770 이라 그룹 계정도 쓸 수 있고,
+# 그 자리에 증거 파일을 만들면 같은 그룹 계정이 미리 같은 이름의 심볼릭 링크를 심어
+# 리다이렉션을 엉뚱한 파일로 돌릴 수 있다.
+OUT="$AH/evidence/$NAME"
 
-mkdir -p "$OUT"
-: > "$LOGDIR/agent_app.log"
-: > "$LOGDIR/monitor.log"
-: > "$LOGDIR/monitor-warn.log"
+[ -L "$OUT" ] && { echo "[run-case] 거부: $OUT 가 심볼릭 링크다"; exit 1; }
+mkdir -p "$OUT" || exit 1
+
+# 로그 초기화. 지금 있는 엔트리를 먼저 지우고(링크면 링크만 지워진다) set -C 로 새로 만든다.
+# set -C 는 O_EXCL 로 열어, 지운 직후 누가 같은 이름의 링크를 끼워 넣었으면 덮어쓰지 않고 실패한다.
+for f in agent_app.log monitor.log monitor-warn.log; do
+    rm -f "$LOGDIR/$f"
+    ( umask 002; set -C; : > "$LOGDIR/$f" ) || {
+        echo "[run-case] 로그 파일을 새로 만들지 못했다: $LOGDIR/$f"; exit 1; }
+done
 
 echo "[run-case] $NAME  MEMORY_LIMIT=$MEM CPU_MAX_OCCUPY=$CPU MULTI_THREAD_ENABLE=$THR"
 START=$(date '+%Y-%m-%d %H:%M:%S')
@@ -34,8 +44,14 @@ env MEMORY_LIMIT="$MEM" CPU_MAX_OCCUPY="$CPU" MULTI_THREAD_ENABLE="$THR" \
 
 # 부트 시퀀스가 끝날 때까지 기다린다 (대략 3초)
 sleep 4
-PID="$(pgrep -u agent-admin -f "$AH/agent-app-leak" | head -n 1)"
-echo "[run-case] PID=$PID"
+# 작업 프로세스를 고른다. 이 이름으로는 pty 를 물린 script 래퍼와 PyInstaller 부트스트랩
+# 부모까지 같이 걸리는데, 스레드 증거를 떠야 할 대상은 실제 파이썬 코드가 도는 자식이다.
+# monitor.sh 와 같은 기준(물리 메모리가 가장 큰 쪽)으로 고른다.
+PIDS="$(pgrep -u agent-admin -f "$AH/agent-app-leak")"
+PID="$(for p in $PIDS; do
+            awk -v p="$p" '/^VmRSS:/ { print $2, p }' "/proc/$p/status" 2>/dev/null
+        done | sort -rn | head -n 1 | awk '{ print $2 }')"
+echo "[run-case] PID=$PID  (걸린 프로세스: $(echo $PIDS | tr '\n' ' '))"
 
 ELAPSED=0
 while [ "$ELAPSED" -lt "$MAX" ]; do

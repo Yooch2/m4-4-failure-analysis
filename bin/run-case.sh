@@ -24,7 +24,18 @@ mkdir -p "$OUT" || exit 1
 
 # 로그 초기화. 지금 있는 엔트리를 먼저 지우고(링크면 링크만 지워진다) set -C 로 새로 만든다.
 # set -C 는 O_EXCL 로 열어, 지운 직후 누가 같은 이름의 링크를 끼워 넣었으면 덮어쓰지 않고 실패한다.
-for f in agent_app.log monitor.log monitor-warn.log; do
+#
+# 앱 로그는 여기서 연 디스크립터(fd 3)를 그대로 앱에 물린다. 만들어 놓고 나중에 다시
+# 리다이렉션으로 열면 그 사이에 파일이 링크로 바뀔 수 있는데(검사 시점과 사용 시점의 틈),
+# 같은 디스크립터를 넘기면 그 틈이 없다.
+rm -f "$LOGDIR/agent_app.log"
+umask 002
+set -C
+exec 3> "$LOGDIR/agent_app.log" || {
+    echo "[run-case] 앱 로그 파일을 새로 만들지 못했다: $LOGDIR/agent_app.log"; exit 1; }
+set +C
+
+for f in monitor.log monitor-warn.log; do
     rm -f "$LOGDIR/$f"
     ( umask 002; set -C; : > "$LOGDIR/$f" ) || {
         echo "[run-case] 로그 파일을 새로 만들지 못했다: $LOGDIR/$f"; exit 1; }
@@ -40,7 +51,8 @@ START=$(date '+%Y-%m-%d %H:%M:%S')
 #            실제로 이 때문에 종료 선언 줄(SELF-TERMINATED / WATCHDOG)이 로그에서 빠졌다.
 #            pty 를 물리면 줄 단위로 흘러나와 종료 직전 줄까지 남는다.
 env MEMORY_LIMIT="$MEM" CPU_MAX_OCCUPY="$CPU" MULTI_THREAD_ENABLE="$THR" \
-    setsid script -qec "$AH/agent-app-leak" /dev/null > "$LOGDIR/agent_app.log" 2>&1 &
+    setsid script -qec "$AH/agent-app-leak" /dev/null >&3 2>&1 &
+exec 3>&-                                   # 우리 쪽 사본은 닫는다. 앱이 물고 있는 쪽만 남는다.
 
 # 부트 시퀀스가 끝날 때까지 기다린다 (대략 3초)
 sleep 4

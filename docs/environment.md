@@ -65,7 +65,14 @@ docker run -d --name codyssey-m4-4 --platform linux/amd64 --init --hostname devb
 | `/home/agent-admin/agent-app/api_keys` | `agent-admin:agent-core` | 2770 |
 | `/home/agent-admin/agent-app/api_keys/secret.key` | `agent-admin:agent-core` | 0640 |
 | `/home/agent-admin/agent-app/bin` | `agent-admin:agent-core` | 0751 |
-| `/var/log/agent-app` | `agent-admin:agent-core` | 2770 |
+| `/var/log/agent-app` | `agent-admin:agent-core` | 2750 |
+
+로그 디렉토리만 선행 미션과 다르게 **2750**(그룹 쓰기 없음)으로 두었다. m4-2 에서는 여러 계정이
+로그를 함께 쓰도록 2770 이었는데, 그러면 같은 그룹 계정이 로그 파일 자리에 미리 심볼릭 링크를
+심어 둘 수 있다. 관제 스크립트와 재현 러너가 그 자리에 쓰기를 하므로, 링크가 끼어들면
+엉뚱한 파일을 덮어쓰게 된다. 이번 미션에서는 로그를 쓰는 주체가 앱과 관제(둘 다 `agent-admin`)뿐이라
+그룹 쓰기를 뺐다. 쓰기 직전에 링크인지 보는 검사도 스크립트에 남겨 두었지만,
+**검사와 쓰기 사이의 틈을 없애는 확실한 방법은 디렉토리 권한 쪽이다.**
 
 `bin` 을 0751 로 둔 것도 m4-3 에서 알아낸 것 때문이다. 0750 으로 두면 그 디렉토리를 통과하지 못하는 계정에
 `Permission denied` 가 아니라 `command not found` 가 떠서 원인을 엉뚱하게 짚게 된다.

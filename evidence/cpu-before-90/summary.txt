@@ -1,0 +1,7 @@
+case      : cpu-before-90
+env       : MEMORY_LIMIT=512 CPU_MAX_OCCUPY=90 MULTI_THREAD_ENABLE=false
+pid       : 21422
+start     : 2026-12-20 01:06:01
+end       : 2026-12-20 01:06:34
+observed  : 24s (limit 120s)
+alive_end : no

@@ -1,0 +1,7 @@
+case      : oom-low-100
+env       : MEMORY_LIMIT=100 CPU_MAX_OCCUPY=50 MULTI_THREAD_ENABLE=false
+pid       : 18585
+start     : 2026-12-20 01:02:03
+end       : 2026-12-20 01:02:15
+observed  : 6s (limit 120s)
+alive_end : no

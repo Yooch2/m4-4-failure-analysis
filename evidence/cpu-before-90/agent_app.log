@@ -1,0 +1,45 @@
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-admin' (uid=1003)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=512MB, CPU_MAX_OCCUPY=90%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-20 01:06:01,756 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-20 01:06:01,757 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 512MB 		[ OK ]
+ [ CPU    ] Limit: 90%  		[ WARNING: Recommend Under 50% ]
+ [ THREAD ] Concurrency: False 		[ OK ]
+--------------------------------------------------
+ >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+==================================================
+
+2026-12-20 01:06:03,763 [INFO] [CpuWorker] Started. Maximum CPU Limit: 90%
+2026-12-20 01:06:03,766 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-20 01:06:06,877 [INFO] [CpuWorker] Current Load: 8.07%
+2026-12-20 01:06:09,991 [INFO] [CpuWorker] Current Load: 9.98%
+2026-12-20 01:06:13,101 [INFO] [CpuWorker] Current Load: 15.37%
+2026-12-20 01:06:16,215 [INFO] [CpuWorker] Current Load: 21.64%
+2026-12-20 01:06:19,332 [INFO] [CpuWorker] Current Load: 27.40%
+2026-12-20 01:06:22,445 [INFO] [CpuWorker] Current Load: 29.42%
+2026-12-20 01:06:25,562 [INFO] [CpuWorker] Current Load: 38.76%
+2026-12-20 01:06:28,673 [INFO] [CpuWorker] Current Load: 43.80%
+2026-12-20 01:06:31,778 [INFO] [CpuWorker] Current Load: 53.30%
+2026-12-20 01:06:31,885 [CRITICAL] [CpuWorker] CPU Threshold Violated! (53.3%).
+
+>>> [SYSTEM] WATCHDOG: INITIATING EMERGENCY ABORT (SIGTERM) <<<
+
+Terminated

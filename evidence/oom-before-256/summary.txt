@@ -1,0 +1,7 @@
+case      : oom-before-256
+env       : MEMORY_LIMIT=256 CPU_MAX_OCCUPY=50 MULTI_THREAD_ENABLE=false
+pid       : 18718
+start     : 2026-12-20 01:02:17
+end       : 2026-12-20 01:02:50
+observed  : 24s (limit 120s)
+alive_end : no

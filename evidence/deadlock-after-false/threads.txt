@@ -1,0 +1,28 @@
+### ps -ef | grep agent  (PID 존재 증거)
+agent-a+   26770   26755  0 01:12 ?        00:00:00 script -qec /home/agent-admin/agent-app/agent-app-leak /dev/null
+agent-a+   26772   26770  0 01:12 pts/0    00:00:00 sh -c /home/agent-admin/agent-app/agent-app-leak
+agent-a+   26773   26772  0 01:12 pts/0    00:00:00 /home/agent-admin/agent-app/agent-app-leak
+agent-a+   26774   26773  1 01:12 pts/0    00:00:01 /home/agent-admin/agent-app/agent-app-leak
+
+### ps -L -p 26774  (스레드별 상태. S=대기, R=실행)
+    PID     TID STAT %CPU     TIME WCHAN                COMMAND
+  26774   26774 SNl+  0.1 00:00:00 futex_do_wait        agent-app-leak
+  26774   26775 SNl+  0.2 00:00:00 hrtimer_nanosleep    agent-app-leak
+  26774   26776 SNl+  0.9 00:00:01 hrtimer_nanosleep    agent-app-leak
+
+### top -H -b -n 1 -p 26774  (스레드별 CPU)
+top - 01:14:48 up 51 min,  0 user,  load average: 0.17, 0.16, 0.11
+Threads:   3 total,   0 running,   3 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.8 us,  0.0 sy,  0.0 ni, 99.2 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   7934.1 total,   5536.8 free,   1219.4 used,   1427.5 buff/cache     
+MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   6714.7 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  26774 agent-a+  30  10  923288 440104  12352 S   0.0   5.4   0:00.13 agent-a+
+  26775 agent-a+  30  10  923288 440104  12352 S   0.0   5.4   0:00.23 agent-a+
+  26776 agent-a+  30  10  923288 440104  12352 S   0.0   5.4   0:01.05 agent-a+
+
+### /proc/26774/status 발췌
+State:	S (sleeping)
+VmRSS:	  440104 kB
+Threads:	3

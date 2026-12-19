@@ -1,0 +1,28 @@
+### ps -ef | grep agent  (PID 존재 증거)
+agent-a+   24122   24107  0 01:09 ?        00:00:00 script -qec /home/agent-admin/agent-app/agent-app-leak /dev/null
+agent-a+   24124   24122  0 01:09 pts/0    00:00:00 sh -c /home/agent-admin/agent-app/agent-app-leak
+agent-a+   24125   24124  0 01:09 pts/0    00:00:00 /home/agent-admin/agent-app/agent-app-leak
+agent-a+   24126   24125  0 01:09 pts/0    00:00:00 /home/agent-admin/agent-app/agent-app-leak
+
+### ps -L -p 24126  (스레드별 상태. S=대기, R=실행)
+    PID     TID STAT %CPU     TIME WCHAN                COMMAND
+  24126   24126 SNl+  0.0 00:00:00 futex_do_wait        agent-app-leak
+  24126   24185 SNl+  0.0 00:00:00 futex_do_wait        agent-app-leak
+  24126   24186 SNl+  0.0 00:00:00 futex_do_wait        agent-app-leak
+
+### top -H -b -n 1 -p 24126  (스레드별 CPU)
+top - 01:12:52 up 49 min,  0 user,  load average: 0.16, 0.13, 0.10
+Threads:   3 total,   0 running,   3 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.8 us,  0.0 sy,  0.0 ni, 99.2 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   7934.1 total,   5921.0 free,    853.9 used,   1408.6 buff/cache     
+MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   7080.2 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  24126 agent-a+  30  10  464496  30296  12352 S   0.0   0.4   0:00.13 agent-a+
+  24185 agent-a+  30  10  464496  30296  12352 S   0.0   0.4   0:00.00 agent-a+
+  24186 agent-a+  30  10  464496  30296  12352 S   0.0   0.4   0:00.00 agent-a+
+
+### /proc/24126/status 발췌
+State:	S (sleeping)
+VmRSS:	   30296 kB
+Threads:	3

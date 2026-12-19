@@ -1,0 +1,7 @@
+case      : deadlock-before-true
+env       : MEMORY_LIMIT=512 CPU_MAX_OCCUPY=50 MULTI_THREAD_ENABLE=true
+pid       : 24126
+start     : 2026-12-20 01:09:46
+end       : 2026-12-20 01:12:52
+observed  : 150s (limit 150s)
+alive_end : yes

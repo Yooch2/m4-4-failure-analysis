@@ -1,0 +1,47 @@
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-admin' (uid=1003)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=256MB, CPU_MAX_OCCUPY=50%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-20 01:02:17,609 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-20 01:02:17,610 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 256MB 		[ WARNING: Recommend Over 256MB ]
+ [ CPU    ] Limit: 50%  		[ OK ]
+ [ THREAD ] Concurrency: False 		[ OK ]
+--------------------------------------------------
+ >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+==================================================
+
+2026-12-20 01:02:19,616 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-20 01:02:22,627 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-20 01:02:25,635 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-20 01:02:28,648 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-20 01:02:31,661 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-20 01:02:34,671 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-20 01:02:37,674 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-20 01:02:40,678 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-20 01:02:43,681 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-20 01:02:46,688 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-20 01:02:49,702 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-20 01:02:49,703 [CRITICAL] [MemoryGuard] Memory limit exceeded (275MB >= 256MB) / (Recommend Over 256MB)
+2026-12-20 01:02:49,703 [CRITICAL] [MemoryGuard] Self-terminating process 18718 to prevent system instability.
+
+
+>>> [SYSTEM] SELF-TERMINATED (Memory Limit Exceeded) <<<
+
+Killed
